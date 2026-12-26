@@ -6,6 +6,7 @@ __pycache__/
 .env
 .env.*
 .parabank_credentials.json
+report.html
 allure-results/
 allure-report/
 test-results/

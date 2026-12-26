@@ -13,6 +13,8 @@ python scripts\register_user.py
 python -m pytest -q
 ```
 
+Pytest generates a self-contained `report.html` after each test run, with an
+entry for every test result. Jenkins also archives the report for each build.
 Registration creates a test profile with synthetic data. Do not commit the
 generated credentials file.
 

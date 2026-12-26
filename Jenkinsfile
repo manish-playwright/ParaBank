@@ -42,6 +42,7 @@ pipeline {
 
     post {
         always {
+            archiveArtifacts artifacts: 'report.html', allowEmptyArchive: true
             bat 'if exist .parabank_credentials.json del /f /q .parabank_credentials.json'
         }
     }
