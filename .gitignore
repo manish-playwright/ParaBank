@@ -5,6 +5,7 @@ __pycache__/
 .pytest_cache/
 .env
 .env.*
+.parabank_credentials.json
 allure-results/
 allure-report/
 test-results/
