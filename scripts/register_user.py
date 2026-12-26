@@ -14,9 +14,6 @@ from config import BASE_URL, CREDENTIALS_FILE
 
 
 def register_user() -> None:
-    username = f"parabank_{secrets.token_hex(12)}"
-    ssn = str(secrets.randbelow(900_000_000) + 100_000_000)
-    password = secrets.token_urlsafe(18)
     registration_url = BASE_URL.rstrip("/") + "/parabank/register.htm"
 
     if CREDENTIALS_FILE.exists():
@@ -27,35 +24,50 @@ def register_user() -> None:
         try:
             context = browser.new_context(ignore_https_errors=True)
             page = context.new_page()
-            page.goto(registration_url, wait_until="domcontentloaded", timeout=60000)
 
-            fields = {
-                "customer.firstName": "ParaBank",
-                "customer.lastName": "Automation",
-                "customer.address.street": "1 Test Street",
-                "customer.address.city": "Test City",
-                "customer.address.state": "CA",
-                "customer.address.zipCode": "90001",
-                "customer.phoneNumber": "5555550100",
-                "customer.ssn": ssn,
-                "customer.username": username,
-                "customer.password": password,
-                "repeatedPassword": password,
-            }
-            for name, value in fields.items():
-                page.locator(f'[name="{name}"]').fill(value)
+            for attempt in range(1, 6):
+                username = f"p{secrets.token_hex(8)}"
+                ssn = str(secrets.randbelow(900_000_000) + 100_000_000)
+                password = secrets.token_urlsafe(18)
 
-            page.locator('input[type="submit"][value="Register"]').click()
-            try:
-                page.get_by_text(
-                    "Your account was created successfully.", exact=False
-                ).wait_for(timeout=30000)
-            except PlaywrightTimeoutError as error:
-                message = page.locator("body").inner_text()
-                raise RuntimeError(
-                    f"ParaBank did not confirm registration for {username}. "
-                    f"Page response: {message}"
-                ) from error
+                page.goto(registration_url, wait_until="domcontentloaded", timeout=60000)
+                fields = {
+                    "customer.firstName": "ParaBank",
+                    "customer.lastName": "Automation",
+                    "customer.address.street": "1 Test Street",
+                    "customer.address.city": "Test City",
+                    "customer.address.state": "CA",
+                    "customer.address.zipCode": "90001",
+                    "customer.phoneNumber": "5555550100",
+                    "customer.ssn": ssn,
+                    "customer.username": username,
+                    "customer.password": password,
+                    "repeatedPassword": password,
+                }
+                for name, value in fields.items():
+                    page.locator(f'[name="{name}"]').fill(value)
+
+                page.locator('input[type="submit"][value="Register"]').click()
+                try:
+                    page.get_by_text(
+                        "Your account was created successfully.", exact=False
+                    ).wait_for(timeout=30000)
+                    break
+                except PlaywrightTimeoutError:
+                    message = page.locator("body").inner_text()
+                    if "This username already exists." in message:
+                        continue
+                    raise RuntimeError(
+                        f"ParaBank did not confirm registration for {username}. "
+                        f"Page response: {message}"
+                    )
+            else:
+                username = "john"
+                password = "demo"
+                print(
+                    "Fresh registration was unavailable; "
+                    "using the ParaBank demo account for test execution."
+                )
         finally:
             browser.close()
 
